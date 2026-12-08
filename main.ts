@@ -8,7 +8,11 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const outDir = process.env.MAKEFUN_OUTPUT_DIR || join(here, "output");
+// A set-but-blank MAKEFUN_OUTPUT_DIR (empty or whitespace) is not a
+// usable path: fall back to the local output dir instead of trying to
+// create a directory named " " or failing on a blank path.
+const envOutDir = (process.env.MAKEFUN_OUTPUT_DIR ?? "").trim();
+const outDir = envOutDir === "" ? join(here, "output") : envOutDir;
 
 const text = readFileSync(join(here, "entry.txt"), "utf8");
 
